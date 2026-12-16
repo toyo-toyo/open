@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>レンソービンゴ</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:sans-serif;background:#f0f4f8;color:#2c3e50;margin:0;padding:14px;display:flex;flex-direction:column;align-items:center}
+.title-bar{display:flex;align-items:center;gap:8px;margin:4px 0 10px}
+h1{font-size:1.3rem;margin:0}
+.btn-info{width:26px;height:26px;border-radius:50%;background:#64748b;color:#fff;font-family:serif;font-style:italic;font-size:.95rem;display:flex;align-items:center;justify-content:center;padding:0;border:none;cursor:pointer}
+.box{width:100%;max-width:400px;background:#fff;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.controls{padding:10px;margin-bottom:10px;display:flex;gap:8px}
+select,button{padding:8px 12px;border-radius:8px;font-size:.9rem;font-weight:bold;cursor:pointer}
+select{border:1px solid #cbd5e1;flex:1}
+button{border:none;color:#fff}
+.btn-s{background:#3498db}.btn-r{background:#e74c3c}
+.theme-box{padding:10px 14px;margin-bottom:10px;border:2px solid #f59e0b;background:#fffbeb;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.theme-lbl{font-size:.75rem;font-weight:bold;color:#d97706}
+.theme-txt{font-size:1.1rem;font-weight:bold;color:#1e293b}
+.btn-t{background:#f59e0b;padding:10px 14px;white-space:nowrap}
+.card{border:4px solid #34495e;border-radius:18px;padding:14px}
+.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:bold}
+.badge{background:#34495e;color:#fff;padding:4px 10px;border-radius:12px;font-size:.85rem}
+.st{color:#e67e22}.st.bingo{color:#e74c3c;font-size:1.15rem}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;aspect-ratio:1/1;margin-bottom:14px}
+.cell{background:#f8fafc;border:2px solid #cbd5e1;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-weight:bold;cursor:pointer;user-select:none;position:relative}
+.num{font-size:1.9rem;line-height:1.1}.sub{font-size:.72rem;color:#64748b;margin-top:2px}
+.special .num{font-size:1.1rem;color:#0284c7}
+.checked{background:#fef08a;border-color:#eab308}
+.checked::after{content:"〇";position:absolute;font-size:4rem;color:rgba(234,88,12,.35);pointer-events:none}
+.bingo-line{background:#fca5a5;border-color:#ef4444}
+.help{background:#f1f5f9;border-radius:12px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.help-lbl{font-size:.8rem;font-weight:bold;color:#475569;line-height:1.25}
+.help-lbl small{display:block;font-weight:normal;font-size:.66rem}
+.star-sets{display:flex;flex-direction:column;gap:5px;flex-shrink:0}
+.stars{display:flex;align-items:center;gap:4px}
+.set-tag{font-size:.7rem;font-weight:bold;color:#64748b;white-space:nowrap;margin-right:2px}
+.star{width:28px;height:28px;border-radius:50%;border:2px solid #cbd5e1;background:#fff;font-size:.9rem;color:#cbd5e1;padding:0;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.star.active{background:#fef08a;border-color:#f59e0b;color:#f59e0b}
+.ans{margin-top:10px;padding:12px;border:3px solid #3498db;background:#f8fafc}
+.ans-t{font-size:.8rem;font-weight:bold;color:#3498db;margin-bottom:6px}
+.in-w{position:relative;display:flex;align-items:center}
+.ans input{width:100%;padding:12px 40px 12px 12px;border:2px solid #94a3b8;border-radius:10px;font-size:1.6rem;font-weight:bold;text-align:center}
+.ans input:focus{outline:none;border-color:#3498db}
+.btn-x{position:absolute;right:8px;width:28px;height:28px;border-radius:50%;background:#cbd5e1;font-size:1rem;padding:0}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);align-items:center;justify-content:center;padding:16px;z-index:10}
+.modal.open{display:flex}
+.m-box{background:#fff;border-radius:16px;max-width:380px;width:100%;padding:18px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.m-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:8px;margin-bottom:10px;font-weight:bold;font-size:1.05rem}
+.m-close{background:#94a3b8;width:28px;height:28px;border-radius:50%;padding:0;font-size:1rem}
+.m-body{font-size:.88rem;line-height:1.55;color:#334155}
+.m-body p{margin:0 0 8px}
+.m-body ul{margin:0 0 10px;padding-left:18px}
+.m-body li{margin-bottom:4px}
+</style>
+</head>
+<body>
+<div class="title-bar">
+<h1>レンソービンゴ</h1>
+<button class="btn-info" onclick="tModal(1)" title="遊び方">i</button>
+</div>
+<div class="box controls">
+<select id="pCnt" onchange="gen()">
+<option value="3">3人用カード</option>
+<option value="4">4人用カード</option>
+<option value="5" selected>5人用カード</option>
+<option value="6-7">6〜7人用カード</option>
+<option value="8-10">8〜10人用カード</option>
+</select>
+<button class="btn-s" onclick="gen()">配り直し</button>
+<button class="btn-r" onclick="rst()">クリア</button>
+</div>
+<div class="box theme-box">
+<div><div class="theme-lbl">参考のお題</div><div class="theme-txt" id="tTxt"></div></div>
+<button class="btn-t" onclick="nxt()">お題変更</button>
+</div>
+<div class="box card">
+<div class="head"><span class="badge" id="bTxt">5人用</span><span class="st" id="sTxt">待ち: 0マス</span></div>
+<div class="grid" id="grid"></div>
+<div class="help">
+<div class="help-lbl">お助けマーク<small>3つ貯まるごとに<br>好きな1マス開放</small></div>
+<div class="star-sets">
+<div class="stars"><span class="set-tag">1回目</span><button class="star" onclick="tStar(0)">★</button><button class="star" onclick="tStar(1)">★</button><button class="star" onclick="tStar(2)">★</button></div>
+<div class="stars"><span class="set-tag">2回目</span><button class="star" onclick="tStar(3)">★</button><button class="star" onclick="tStar(4)">★</button><button class="star" onclick="tStar(5)">★</button></div>
+</div>
+</div>
+</div>
+<div class="box ans">
+<div class="ans-t">自分の連想ワード（スマホ見せ合い用）</div>
+<div class="in-w"><input type="text" id="memo" placeholder="ここに連想した言葉を入力"><button class="btn-x" onclick="clr()">×</button></div>
+</div>
+<div class="modal" id="modal" onclick="if(event.target===this)tModal(0)">
+<div class="m-box">
+<div class="m-head"><span>レンソービンゴの遊び方</span><button class="m-close" onclick="tModal(0)">×</button></div>
+<div class="m-body">
+<p>お題から連想する言葉を書き、一致した人数でマスを開けてビンゴを目指すゲームです。</p>
+<ul>
+<li><b>① ビンゴカード作成：</b>人数に合わせてカードを選択します。</li>
+<li><b>② お題を出す：</b>お題は順番に出していきます。参考のお題から出す必要はありません。</li>
+<li><b>③ 言葉を書く：</b>連想ワードを入力し、全員で一斉に公開します。</li>
+<li><b>④ マスを開ける：</b>自分と同じ言葉を書いた人数（自分含む）に合うマスをタップして開けます（1ターンに1マス）。</li>
+<li><b>⑤ 左隣・右隣：</b>指定された隣のプレイヤーと<b>2人だけ</b>一致したときに開けられます。</li>
+<li><b>⑥ お助けマーク（★）：</b>誰とも一致しなかった時や開けられるマスがない時は★を1つ貯めます。3つ貯まると好きな1マスを開放できます。ただし、ビンゴになる最後の１マスは開放できません。</li>
+</ul>
+<p>縦・横・斜めのいずれか1列が揃ったらビンゴ達成です！</p>
+</div>
+</div>
+</div>
+<script>
+const TH=["赤","白","黄","緑","青","丸いもの","冷たいもの","甘い食べ物","春","夏","秋","冬","学校","コンビニで買えるもの","朝ごはん","スポーツ","動物","空を飛ぶもの","お祭りの屋台","旅行に行きたい場所","アニメ","冷蔵庫に入っているもの","海にあるもの","お弁当のおかず","文房具","楽器","乗り物","都道府県","お寿司のネタ","パン","飲み物","家電製品","公園にあるもの","クリスマス","お正月","ヒーロー","魔法使い"];
+const PL={"3":["2:人一致","2:人一致","2:人一致","2:人一致","3:人全員一致","3:人全員一致","3:人全員一致","左隣:とだけ一致:1","右隣:とだけ一致:1"],"4":["2:人一致","2:人一致","2:人一致","3:人一致","3:人一致","3:人一致","4:人全員一致","左隣:とだけ一致:1","右隣:とだけ一致:1"],"5":["2:人一致","2:人一致","2:人一致","3:人一致","3:人一致","4:人一致","5:人全員一致","左隣:とだけ一致:1","右隣:とだけ一致:1"],"6-7":["2:人一致","2:人一致","3:人一致","3:人一致","4:人一致","4:人一致","5+:人以上一致","左隣:とだけ一致:1","右隣:とだけ一致:1"],"8-10":["2:人一致","3:人一致","3:人一致","4:人一致","4:人一致","5:人一致","6+:人以上一致","左隣:とだけ一致:1","右隣:とだけ一致:1"]};
+const LN=["0,1,2","3,4,5","6,7,8","0,3,6","1,4,7","2,5,8","0,4,8","2,4,6"];
+let cells=[],chk=Array(9).fill(0),str=[0,0,0,0,0,0],cur="";
+function tModal(o){document.getElementById("modal").classList.toggle("open",!!o)}
+function nxt(){let n=cur;while(n===cur)n=TH[Math.floor(Math.random()*TH.length)];cur=n;document.getElementById("tTxt").textContent=cur+"といえば?"}
+function gen(){const s=document.getElementById("pCnt");document.getElementById("bTxt").textContent=s.options[s.selectedIndex].text.replace("カード","");const a=[...PL[s.value]];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}cells=a.map(v=>{const p=v.split(":");return{m:p[0],s:p[1],sp:!!p[2]}});rst()}
+function rst(){chk=Array(9).fill(0);str=[0,0,0,0,0,0];clr();ren()}
+function clr(){document.getElementById("memo").value=""}
+function tCell(i){chk[i]^=1;ren()}
+function tStar(i){str[i]^=1;ren()}
+function ren(){let b=0,r=new Set(),w=new Set();LN.forEach(s=>{const l=s.split(",").map(Number),c=l.filter(i=>chk[i]).length;if(c===3){b++;l.forEach(i=>w.add(i))}else if(c===2){const u=l.find(i=>!chk[i]);r.add(u)}});const st=document.getElementById("sTxt");st.textContent=b?"BINGO! ("+b+"列)":"待ち: "+r.size+"マス";st.className=b?"st bingo":"st";const g=document.getElementById("grid");g.innerHTML="";cells.forEach((c,i)=>{const d=document.createElement("div");d.className="cell"+(c.sp?" special":"")+(chk[i]?" checked":"")+(w.has(i)?" bingo-line":"");d.innerHTML='<div class="num">'+c.m+'</div><div class="sub">'+c.s+'</div>';d.onclick=()=>tCell(i);g.appendChild(d)});document.querySelectorAll(".star").forEach((b,i)=>b.classList.toggle("active",!!str[i]))}
+nxt();gen();
+</script>
+</body>
+</html>
