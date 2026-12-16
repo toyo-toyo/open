@@ -67,8 +67,11 @@ button{border:none;color:#fff}
 .t-item:hover,.t-item:active{background:#fffbeb;color:#d97706}
 .t-item span{font-size:.75rem;color:#94a3b8;font-weight:normal}
 .full{background:#1e293b;color:#fff;flex-direction:column;text-align:center;z-index:20;cursor:pointer;padding:24px}
-.f-wrd{font-size:clamp(2.5rem,12vw,5rem);font-weight:bold;word-break:break-all;line-height:1.2;margin:auto 0}
-.f-sub{font-size:.85rem;color:#94a3b8;margin-top:16px}
+.f-wrd{font-size:clamp(2.5rem,12vw,5rem);font-weight:bold;word-break:break-all;line-height:1.2;margin:auto 0;transition:transform .2s}
+.f-wrd.flip{transform:rotate(180deg)}
+.f-bar{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:16px}
+.btn-flip{background:#475569;color:#fff;padding:8px 16px;border-radius:20px;font-size:.85rem}
+.f-sub{font-size:.85rem;color:#94a3b8}
 </style>
 </head>
 <body>
@@ -96,7 +99,13 @@ button{border:none;color:#fff}
 <div class="ans-h"><span class="ans-t">自分の連想ワード</span><button class="btn-big" onclick="tFull(1)">全画面で見せる</button></div>
 <div class="in-w"><input type="text" id="memo" placeholder="ここに連想した言葉を入力"><button class="btn-x" onclick="clr()">×</button></div>
 </div>
-<div class="full" id="full" onclick="tFull(0)"><div class="f-wrd" id="fWrd"></div><div class="f-sub">画面タップでカードに戻る</div></div>
+<div class="full" id="full" onclick="tFull(0)">
+<div class="f-wrd flip" id="fWrd"></div>
+<div class="f-bar">
+<button class="btn-flip" onclick="event.stopPropagation();tFlip()">↕ 向きを反転</button>
+<div class="f-sub">画面タップでカードに戻る</div>
+</div>
+</div>
 <div class="modal" id="modal" onclick="if(event.target===this)tModal('modal',0)">
 <div class="m-box">
 <div class="m-head"><span>レンソービンゴの遊び方</span><button class="m-close" onclick="tModal('modal',0)">×</button></div>
@@ -139,11 +148,12 @@ const RAW_TH = `
 `.trim().split("|").map(s=>s.trim()).filter(Boolean);
 const TH=[...new Set(RAW_TH)];
 
-const PL={"3":["2:人一致","2:人一致","2:人一致","2:人一致","3:人全員一致","3:人全員一致","3:人全員一致","左隣:とだけ一致:1","右隣:とだけ一致:1"],"4":["2:人一致","2:人一致","2:人一致","3:人一致","3:人一致","3:人一致","4:人全員一致","左隣:とだけ一致:1","右隣:とだけ一致:1"],"5":["2:人一致","2:人一致","2:人一致","3:人一致","3:人一致","4:人一致","5:人全員一致","左隣:とだけ一致:1","右隣:とだけ一致:1"],"6-7":["2:人一致","2:人一致","3:人一致","3:人一致","4:人一致","4:人一致","5+:人以上一致","左隣:とだけ一致:1","右隣:とだけ一致:1"],"8-10":["2:人一致","3:人一致","3:人一致","4:人一致","4:人一致","5:人一致","6+:人以上一致","左隣:とだけ一致:1","右隣:とだけ一致:1"]};
+const PL={"3":["2:人一致","2:人一致","2:人一致","2:人一致","3:人全員一致","3:人全員一致","3:人全員一致","左隣:とだけ一致:1","右隣:とだけ一致:1"],"4":["2:人一致","2:人一致","2:人一致","3:人一致","3:人一致","3:人一致","4:人全員一致","左隣:とだけ一致:1","右隣:とだけ一致:1"],"5":["2:人一致","2:人一致","2:人一致","3:人一致","3:人一致","4:人一致","5:人全員一致","左隣:とだけ一致:1","右隣:とだけ一致:1"],"6-7":["2:人一致","2:人一致","3:人一致","3:人一致","4:人一致","4:人一致","5:人一致","6+:人以上一致","左隣:とだけ一致:1"],"8-10":["2:人一致","3:人一致","3:人一致","4:人一致","4:人一致","5:人一致","6:人一致","7:人一致","8+:人以上一致"]};
 const LN=["0,1,2","3,4,5","6,7,8","0,3,6","1,4,7","2,5,8","0,4,8","2,4,6"];
 let cells=[],chk=Array(9).fill(0),str=[0,0,0,0,0,0],cur="";
 function tModal(id,o){document.getElementById(id).classList.toggle("open",!!o)}
 function tFull(o){const v=document.getElementById("memo").value.trim();if(o&&!v){alert("連想ワードを入力してください");return}document.getElementById("fWrd").textContent=v;document.getElementById("full").classList.toggle("open",!!o)}
+function tFlip(){document.getElementById("fWrd").classList.toggle("flip")}
 function setTheme(t){cur=t;document.getElementById("tTxt").textContent=cur;document.getElementById("tSuf").style.display=cur?"inline":"none"}
 function nxt(){let n=cur;while(n===cur)n=TH[Math.floor(Math.random()*TH.length)];setTheme(n)}
 function openList(){document.getElementById("tSearch").value="";filterList();tModal("listModal",1)}
