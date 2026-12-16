@@ -18,7 +18,7 @@ button{border:none;color:#fff}
 .btn-s{background:#3498db}.btn-r{background:#e74c3c}
 .theme-box{padding:8px 12px;margin-bottom:8px;border:2px solid #f59e0b;background:#fffbeb;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:48px}
 .theme-lbl{font-size:.72rem;font-weight:bold;color:#d97706;line-height:1.15}
-.theme-txt{font-size:1.08rem;font-weight:bold;color:#1e293b;min-height:1.25em}
+.theme-txt{font-size:1rem;font-weight:bold;color:#1e293b;min-height:1.5em}
 .btn-t{background:#f59e0b;padding:8px 12px;white-space:nowrap;font-size:.84rem}
 .card{border:3px solid #34495e;border-radius:16px;padding:12px}
 .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:bold}
@@ -117,7 +117,7 @@ button{border:none;color:#fff}
 </div>
 </div>
 <script>
-const TH=["赤","白","黄","緑","青","丸いもの","冷たいもの","甘い食べ物","好きな食べ物","春","夏","秋","冬","学校","コンビニで買えるもの","朝ごはん","スポーツ","動物","空を飛ぶもの","お祭り","お祭りの屋台","旅行に行きたい場所","アニメ","冷蔵庫に入っているもの","海","お弁当のおかず","文房具","楽器","乗り物","都道府県","お寿司のネタ","パン","飲み物","家電製品","公園にあるもの","クリスマス","お正月","ヒーロー","魔法使い","「焼き」ではじまるもの","手放せないもの"];
+const TH=["赤","白","黄色","緑","青","丸いもの","冷たいもの","甘い食べ物","辛い食べ物","好きな食べ物","春","夏","秋","冬","学校","コンビニで買えるもの","朝ごはん","スポーツ","動物","魚","昆虫","空を飛ぶもの","お祭り","お祭りの屋台","旅行に行きたい場所","アニメ","冷蔵庫に入っているもの","海","お弁当のおかず","文房具","楽器","乗り物","都道府県","お寿司のネタ","パン","飲み物","家電製品","公園にあるもの","クリスマス","お正月","ヒーロー","魔法使い","「焼き」ではじまるもの","手放せないもの"];
 const PL={"3":["2:人一致","2:人一致","2:人一致","2:人一致","3:人全員一致","3:人全員一致","3:人全員一致","左隣:とだけ一致:1","右隣:とだけ一致:1"],"4":["2:人一致","2:人一致","2:人一致","3:人一致","3:人一致","3:人一致","4:人全員一致","左隣:とだけ一致:1","右隣:とだけ一致:1"],"5":["2:人一致","2:人一致","2:人一致","3:人一致","3:人一致","4:人一致","5:人全員一致","左隣:とだけ一致:1","右隣:とだけ一致:1"],"6-7":["2:人一致","2:人一致","3:人一致","3:人一致","4:人一致","4:人一致","5+:人以上一致","左隣:とだけ一致:1","右隣:とだけ一致:1"],"8-10":["2:人一致","3:人一致","3:人一致","4:人一致","4:人一致","5:人一致","6+:人以上一致","左隣:とだけ一致:1","右隣:とだけ一致:1"]};
 const LN=["0,1,2","3,4,5","6,7,8","0,3,6","1,4,7","2,5,8","0,4,8","2,4,6"];
 let cells=[],chk=Array(9).fill(0),str=[0,0,0,0,0,0],cur="";
@@ -126,7 +126,7 @@ function tFull(o){const v=document.getElementById("memo").value.trim();if(o&&!v)
 function nxt(){let n=cur;while(n===cur)n=TH[Math.floor(Math.random()*TH.length)];cur=n;document.getElementById("tTxt").textContent=cur+"といえば?"}
 function gen(){const s=document.getElementById("pCnt");document.getElementById("bTxt").textContent=s.options[s.selectedIndex].text.replace("カード","");const a=[...PL[s.value]];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}cells=a.map(v=>{const p=v.split(":");return{m:p[0],s:p[1],sp:!!p[2]}});rst()}
 function rst(){chk=Array(9).fill(0);str=[0,0,0,0,0,0];clr();ren()}
-function clr(){document.getElementById("memo").value=""}
+function clr(){document.getElementById("memo").value="";document.getElementById("tTxt").textContent="";}
 function tCell(i){chk[i]^=1;ren()}
 function tStar(i){str[i]^=1;ren()}
 function ren(){let b=0,r=new Set(),w=new Set();LN.forEach(s=>{const l=s.split(",").map(Number),c=l.filter(i=>chk[i]).length;if(c===3){b++;l.forEach(i=>w.add(i))}else if(c===2){const u=l.find(i=>!chk[i]);r.add(u)}});const st=document.getElementById("sTxt");st.textContent=b?"BINGO! ("+b+"列)":"待ち: "+r.size+"マス";st.className=b?"st bingo":"st";const g=document.getElementById("grid");g.innerHTML="";cells.forEach((c,i)=>{const d=document.createElement("div");d.className="cell"+(c.sp?" special":"")+(chk[i]?" checked":"")+(w.has(i)?" bingo-line":"");const n=document.createElement("div");n.className="num";n.textContent=c.m;const sb=document.createElement("div");sb.className="sub";sb.textContent=c.s;d.appendChild(n);d.appendChild(sb);d.onclick=()=>tCell(i);g.appendChild(d)});document.querySelectorAll(".star").forEach((b,i)=>b.classList.toggle("active",!!str[i]))}
